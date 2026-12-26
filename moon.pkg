@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/diff",
+  "moonbitlang/core/json",
+  "moonbitlang/core/debug",
+}
+
+import {
+  "moonbitlang/core/diff",
+  "moonbitlang/core/json",
+} for "test"

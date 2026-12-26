@@ -1,0 +1,50 @@
+// Generated file, DON'T EDIT IT
+package "wuxiaomuer/moonbit-diff"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/diff",
+}
+
+// Values
+pub let ansi_bold_green : String
+
+pub let ansi_bold_red : String
+
+pub let ansi_cyan : String
+
+pub let ansi_green : String
+
+pub let ansi_red : String
+
+pub let ansi_reset : String
+
+pub fn diff_json(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+
+pub fn diff_lines(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+
+pub fn diff_lines_color(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+
+pub fn diff_stats(String, String) -> (Int32, Int32)
+
+pub fn highlight_lines(String, String) -> (String, String)
+
+pub fn split_lines(String) -> Array[String]
+
+pub fn tokenize(String) -> Array[String]
+
+pub fn word_edits(String, String) -> Array[Change]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Change {
+  Same(String)
+  Removed(String)
+  Added(String)
+}
+
+// Type aliases
+
+// Traits

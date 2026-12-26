@@ -1,0 +1,103 @@
+// moonbit-diff command line interface.
+
+///|
+const VERSION : String = "0.1.0"
+
+///|
+fn read_text(path : String) -> String {
+  try @fs.read_file_to_string(path) catch {
+    @fs.IOError(msg) => {
+      eprintln("moonbit-diff: cannot read \{path}: \{msg}")
+      @env.exit(2)
+    }
+  } noraise {
+    text => text
+  }
+}
+
+///|
+fn first_value(values : Map[String, Array[String]], key : String) -> String? {
+  match values.get(key) {
+    Some(vs) => vs.get(0)
+    None => None
+  }
+}
+
+///|
+fn main {
+  let cmd = @argparse.Command(
+    "moonbit-diff",
+    version=VERSION,
+    about="A line and word diff tool written in MoonBit.",
+    flags=[
+      @argparse.FlagArg("color", about="Always colorize the output"),
+      @argparse.FlagArg("json", about="Emit a structured JSON diff"),
+      @argparse.FlagArg("stat", about="Print a summary instead of the diff"),
+      @argparse.FlagArg("patience", about="Use the patience diff algorithm"),
+    ],
+    options=[
+      @argparse.OptionArg(
+        "context",
+        short='U',
+        about="Lines of context around each change (default: 3)",
+        default_values=["3"],
+      ),
+    ],
+    positionals=[
+      @argparse.PositionArg("old", about="Old file"),
+      @argparse.PositionArg("new", about="New file"),
+    ],
+  )
+  let matches = try cmd.parse() catch {
+    err => {
+      eprintln(err.to_string())
+      @env.exit(2)
+    }
+  } noraise {
+    m => m
+  }
+  let flags = matches.flags
+  let values = matches.values
+  let color = flags.get("color").unwrap_or(false)
+  let as_json = flags.get("json").unwrap_or(false)
+  let stat = flags.get("stat").unwrap_or(false)
+  let patience = flags.get("patience").unwrap_or(false)
+  let context = match first_value(values, "context") {
+    Some(s) =>
+      try @string.parse_int(s) catch {
+        _ => 3
+      } noraise {
+        n => n
+      }
+    None => 3
+  }
+  let old_path = first_value(values, "old").unwrap_or("")
+  let new_path = first_value(values, "new").unwrap_or("")
+  let old_text = read_text(old_path)
+  let new_text = read_text(new_path)
+  let algorithm = if patience {
+    @diff.DiffAlgorithm::Patience
+  } else {
+    @diff.DiffAlgorithm::Myers
+  }
+  if as_json {
+    println(@lib.diff_json(old_text, new_text, context~, algorithm~))
+  } else if stat {
+    let (insertions, deletions) = @lib.diff_stats(old_text, new_text)
+    println("\{insertions} insertions(+), \{deletions} deletions(-)")
+  } else {
+    let out = if color {
+      @lib.diff_lines_color(old_text, new_text, context~, algorithm~)
+    } else {
+      @lib.diff_lines(old_text, new_text, context~, algorithm~)
+    }
+    if !out.is_empty() {
+      println(out.trim_end(chars="\n").to_owned())
+    }
+  }
+  if old_text == new_text {
+    @env.exit(0)
+  } else {
+    @env.exit(1)
+  }
+}

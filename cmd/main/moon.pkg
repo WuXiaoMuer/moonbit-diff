@@ -1,0 +1,10 @@
+import {
+  "wuxiaomuer/moonbit-diff" @lib,
+  "moonbitlang/x/fs",
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/diff",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+
+pkgtype(kind: "executable")
