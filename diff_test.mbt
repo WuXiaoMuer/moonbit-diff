@@ -189,3 +189,23 @@ test "patience algorithm is selectable" {
   )
   assert_true(myers != patience)
 }
+
+///|
+test "normalize_whitespace collapses runs and trims both ends" {
+  assert_eq(@moonbit-diff.normalize_whitespace("  a\t\tb  "), "a b")
+  assert_eq(@moonbit-diff.normalize_whitespace("a\n b"), "a b")
+  assert_eq(@moonbit-diff.normalize_whitespace("   "), "")
+}
+
+///|
+test "ignore_whitespace skips spacing-only changes" {
+  assert_eq(
+    @moonbit-diff.diff_lines("a  b\nc\n", "a b\nc\n", ignore_whitespace=true),
+    "",
+  )
+  assert_true(@moonbit-diff.diff_lines("a  b\nc\n", "a b\nc\n") != "")
+  assert_eq(
+    @moonbit-diff.diff_stats("a  b\nc\n", "a b\nc\n", ignore_whitespace=true),
+    (0, 0),
+  )
+}

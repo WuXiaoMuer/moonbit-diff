@@ -19,15 +19,17 @@ pub let ansi_red : String
 
 pub let ansi_reset : String
 
-pub fn diff_json(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+pub fn diff_json(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String
 
-pub fn diff_lines(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+pub fn diff_lines(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String
 
-pub fn diff_lines_color(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm) -> String
+pub fn diff_lines_color(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String
 
-pub fn diff_stats(String, String) -> (Int32, Int32)
+pub fn diff_stats(String, String, ignore_whitespace? : Bool) -> (Int32, Int32)
 
 pub fn highlight_lines(String, String) -> (String, String)
+
+pub fn normalize_whitespace(String) -> String
 
 pub fn split_lines(String) -> Array[String]
 

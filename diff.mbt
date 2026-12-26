@@ -47,9 +47,10 @@ pub fn diff_lines(
   new_text : String,
   context~ : Int32 = 3,
   algorithm~ : @diff.DiffAlgorithm = @diff.DiffAlgorithm::Myers,
+  ignore_whitespace~ : Bool = false,
 ) -> String {
-  let old_lines = split_lines(old_text)
-  let new_lines = split_lines(new_text)
+  let old_lines = prepare_lines(old_text, ignore_whitespace)
+  let new_lines = prepare_lines(new_text, ignore_whitespace)
   let hunks = @diff.Diff(old=old_lines[:], new=new_lines[:], algorithm~).group(
     context~,
   )
@@ -61,10 +62,43 @@ pub fn diff_lines(
 }
 
 ///|
+/// Collapse every run of whitespace to a single space and trim both ends.
+pub fn normalize_whitespace(line : String) -> String {
+  let buf = StringBuilder()
+  let mut pending_space = false
+  for c in line {
+    if c.is_whitespace() {
+      pending_space = !buf.is_empty()
+    } else {
+      if pending_space {
+        buf.write_char(' ')
+        pending_space = false
+      }
+      buf.write_char(c)
+    }
+  }
+  buf.to_string()
+}
+
+///|
+fn prepare_lines(text : String, ignore_whitespace : Bool) -> Array[String] {
+  let lines = split_lines(text)
+  if ignore_whitespace {
+    lines.map(normalize_whitespace)
+  } else {
+    lines
+  }
+}
+
+///|
 /// Count inserted and deleted lines as `(insertions, deletions)`.
-pub fn diff_stats(old_text : String, new_text : String) -> (Int32, Int32) {
-  let old_lines = split_lines(old_text)
-  let new_lines = split_lines(new_text)
+pub fn diff_stats(
+  old_text : String,
+  new_text : String,
+  ignore_whitespace~ : Bool = false,
+) -> (Int32, Int32) {
+  let old_lines = prepare_lines(old_text, ignore_whitespace)
+  let new_lines = prepare_lines(new_text, ignore_whitespace)
   let d = @diff.Diff(old=old_lines[:], new=new_lines[:])
   let mut insertions = 0
   let mut deletions = 0
@@ -244,9 +278,10 @@ pub fn diff_lines_color(
   new_text : String,
   context~ : Int32 = 3,
   algorithm~ : @diff.DiffAlgorithm = @diff.DiffAlgorithm::Myers,
+  ignore_whitespace~ : Bool = false,
 ) -> String {
-  let old_lines = split_lines(old_text)
-  let new_lines = split_lines(new_text)
+  let old_lines = prepare_lines(old_text, ignore_whitespace)
+  let new_lines = prepare_lines(new_text, ignore_whitespace)
   let hunks = @diff.Diff(old=old_lines[:], new=new_lines[:], algorithm~).group(
     context~,
   )
@@ -326,9 +361,10 @@ pub fn diff_json(
   new_text : String,
   context~ : Int32 = 3,
   algorithm~ : @diff.DiffAlgorithm = @diff.DiffAlgorithm::Myers,
+  ignore_whitespace~ : Bool = false,
 ) -> String {
-  let old_lines = split_lines(old_text)
-  let new_lines = split_lines(new_text)
+  let old_lines = prepare_lines(old_text, ignore_whitespace)
+  let new_lines = prepare_lines(new_text, ignore_whitespace)
   let d = @diff.Diff(old=old_lines[:], new=new_lines[:], algorithm~)
   let hunks : Array[@json.Json] = []
   for h in d.group(context~) {
@@ -345,7 +381,11 @@ pub fn diff_json(
       ),
     )
   }
-  let (insertions, deletions) = diff_stats(old_text, new_text)
+  let (insertions, deletions) = diff_stats(
+    old_text,
+    new_text,
+    ignore_whitespace~,
+  )
   @json.Json::object(
     Map([
       ("hunks", @json.Json::array(hunks)),

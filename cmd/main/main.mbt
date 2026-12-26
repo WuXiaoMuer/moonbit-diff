@@ -39,6 +39,11 @@ fn main {
         short='q',
         about="Exit with status 1 when the files differ, without printing",
       ),
+      @argparse.FlagArg(
+        "ignore-whitespace",
+        short='w',
+        about="Ignore whitespace differences",
+      ),
     ],
     options=[
       @argparse.OptionArg(
@@ -73,6 +78,7 @@ fn main {
   let stat = flags.get("stat").unwrap_or(false)
   let patience = flags.get("patience").unwrap_or(false)
   let check = flags.get("check").unwrap_or(false)
+  let ignore_ws = flags.get("ignore-whitespace").unwrap_or(false)
   let context = match first_value(values, "context") {
     Some(s) =>
       try @string.parse_int(s) catch {
@@ -96,15 +102,37 @@ fn main {
   if check {
     // Exit status only: callers use this in scripts and hooks.
   } else if as_json {
-    out = @lib.diff_json(old_text, new_text, context~, algorithm~)
+    out = @lib.diff_json(
+      old_text,
+      new_text,
+      context~,
+      algorithm~,
+      ignore_whitespace=ignore_ws,
+    )
   } else if stat {
-    let (insertions, deletions) = @lib.diff_stats(old_text, new_text)
+    let (insertions, deletions) = @lib.diff_stats(
+      old_text,
+      new_text,
+      ignore_whitespace=ignore_ws,
+    )
     out = "\{insertions} insertions(+), \{deletions} deletions(-)"
   } else {
     let diff = if color {
-      @lib.diff_lines_color(old_text, new_text, context~, algorithm~)
+      @lib.diff_lines_color(
+        old_text,
+        new_text,
+        context~,
+        algorithm~,
+        ignore_whitespace=ignore_ws,
+      )
     } else {
-      @lib.diff_lines(old_text, new_text, context~, algorithm~)
+      @lib.diff_lines(
+        old_text,
+        new_text,
+        context~,
+        algorithm~,
+        ignore_whitespace=ignore_ws,
+      )
     }
     if !diff.is_empty() {
       out = diff.trim_end(chars="\n").to_owned()
@@ -114,18 +142,14 @@ fn main {
     match output_path {
       Some(path) => {
         let text = if out.is_empty() { "" } else { out + "\n" }
-        try @fs.write_string_to_file(path, text) catch {
+        @fs.write_string_to_file(path, text) catch {
           @fs.IOError(msg) => {
             eprintln("moonbit-diff: cannot write \{path}: \{msg}")
             @env.exit(2)
           }
         }
       }
-      None => {
-        if !out.is_empty() {
-          println(out)
-        }
-      }
+      None => if !out.is_empty() { println(out) }
     }
   }
   if old_text == new_text {
