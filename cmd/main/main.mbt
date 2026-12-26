@@ -92,11 +92,18 @@ fn main {
   let context = match first_value(values, "context") {
     Some(s) =>
       try @string.parse_int(s) catch {
-        _ => 3
+        _ => {
+          eprintln("moonbit-diff: invalid context value \{s}")
+          @env.exit(2)
+        }
       } noraise {
         n => n
       }
     None => 3
+  }
+  if context < 0 {
+    eprintln("moonbit-diff: context must be non-negative")
+    @env.exit(2)
   }
   let old_path = first_value(values, "old").unwrap_or("")
   let new_path = first_value(values, "new").unwrap_or("")
