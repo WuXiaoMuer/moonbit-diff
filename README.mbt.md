@@ -50,10 +50,15 @@ Options:
 | Option | Description |
 | --- | --- |
 | `-U, --context <n>` | Lines of context around each change (default `3`) |
+| `-o, --output <file>` | Write the output to a file instead of stdout |
+| `-q, --check` | Exit with status `1` when the files differ, without printing |
+| `-w, --ignore-whitespace` | Ignore whitespace differences |
 | `--color` | Always colorize the output |
 | `--json` | Emit a structured JSON diff |
 | `--stat` | Print a summary instead of the diff |
+| `--word-diff` | Show word-level changes with `[-removed-]` / `{+added+}` markers |
 | `--patience` | Use the patience diff algorithm |
+| `--algorithm <name>` | Diff algorithm: `myers` (default) or `patience` |
 | `-h, --help` | Show help |
 | `-v, --version` | Show the version |
 
