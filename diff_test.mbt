@@ -236,3 +236,42 @@ test "diff_hunk_count counts separated change groups" {
   assert_eq(@moonbit-diff.diff_hunk_count(old, new, context=3), 1)
   assert_eq(@moonbit-diff.diff_hunk_count("a\n", "a\n"), 0)
 }
+
+///|
+test "diff against an empty file" {
+  assert_eq(
+    @moonbit-diff.diff_lines("", "one\n"),
+    (
+      #|@@ -0,0 +1 @@
+      #|+one
+      #|
+    ),
+  )
+  assert_eq(
+    @moonbit-diff.diff_lines("one\n", ""),
+    (
+      #|@@ -1 +0,0 @@
+      #|-one
+      #|
+    ),
+  )
+}
+
+///|
+test "CRLF input diffs the same as LF" {
+  assert_eq(@moonbit-diff.diff_lines("a\r\nb\r\n", "a\nb\n"), "")
+}
+
+///|
+test "unicode lines are preserved in the output" {
+  assert_eq(
+    @moonbit-diff.diff_lines("你好\n世界\n", "你好\nMoonBit\n"),
+    (
+      #|@@ -1,2 +1,2 @@
+      #| 你好
+      #|-世界
+      #|+MoonBit
+      #|
+    ),
+  )
+}
