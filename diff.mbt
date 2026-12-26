@@ -113,6 +113,22 @@ pub fn diff_stats(
 }
 
 ///|
+/// Number of hunks produced for the given context.
+pub fn diff_hunk_count(
+  old_text : String,
+  new_text : String,
+  context~ : Int32 = 3,
+  algorithm~ : @diff.DiffAlgorithm = @diff.DiffAlgorithm::Myers,
+  ignore_whitespace~ : Bool = false,
+) -> Int32 {
+  let old_lines = prepare_lines(old_text, ignore_whitespace)
+  let new_lines = prepare_lines(new_text, ignore_whitespace)
+  @diff.Diff(old=old_lines[:], new=new_lines[:], algorithm~)
+  .group(context~)
+  .length()
+}
+
+///|
 fn is_word_char(c : Char) -> Bool {
   c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_'
 }

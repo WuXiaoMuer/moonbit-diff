@@ -19,6 +19,8 @@ pub let ansi_red : String
 
 pub let ansi_reset : String
 
+pub fn diff_hunk_count(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> Int32
+
 pub fn diff_json(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String
 
 pub fn diff_lines(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String

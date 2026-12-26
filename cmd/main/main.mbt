@@ -138,7 +138,14 @@ fn main {
       new_text,
       ignore_whitespace=ignore_ws,
     )
-    out = "\{insertions} insertions(+), \{deletions} deletions(-)"
+    let hunks = @lib.diff_hunk_count(
+      old_text,
+      new_text,
+      context~,
+      algorithm~,
+      ignore_whitespace=ignore_ws,
+    )
+    out = "\{insertions} insertions(+), \{deletions} deletions(-), \{hunks} hunks"
   } else if word_diff {
     let diff = @lib.diff_lines_word(
       old_text,

@@ -227,3 +227,12 @@ test "diff_lines_word merges replaced line pairs" {
   assert_true(out.contains(" c"))
   assert_eq(@moonbit-diff.diff_lines_word("a\n", "a\n"), "")
 }
+
+///|
+test "diff_hunk_count counts separated change groups" {
+  let old = "a\nb\nc\nd\ne\nf\ng\nh\ni\n"
+  let new = "a\nX\nc\nd\ne\nf\ng\nY\ni\n"
+  assert_eq(@moonbit-diff.diff_hunk_count(old, new, context=1), 2)
+  assert_eq(@moonbit-diff.diff_hunk_count(old, new, context=3), 1)
+  assert_eq(@moonbit-diff.diff_hunk_count("a\n", "a\n"), 0)
+}

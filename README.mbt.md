@@ -69,7 +69,7 @@ $ moonbit-diff old.txt new.txt
  c
 
 $ moonbit-diff --stat old.txt new.txt
-1 insertions(+), 1 deletions(-)
+1 insertions(+), 1 deletions(-), 1 hunks
 ```
 
 With `--color`, deletions are red, insertions are green, hunk headers are cyan,
