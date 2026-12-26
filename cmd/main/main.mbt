@@ -34,6 +34,11 @@ fn main {
       @argparse.FlagArg("json", about="Emit a structured JSON diff"),
       @argparse.FlagArg("stat", about="Print a summary instead of the diff"),
       @argparse.FlagArg("patience", about="Use the patience diff algorithm"),
+      @argparse.FlagArg(
+        "check",
+        short='q',
+        about="Exit with status 1 when the files differ, without printing",
+      ),
     ],
     options=[
       @argparse.OptionArg(
@@ -62,6 +67,7 @@ fn main {
   let as_json = flags.get("json").unwrap_or(false)
   let stat = flags.get("stat").unwrap_or(false)
   let patience = flags.get("patience").unwrap_or(false)
+  let check = flags.get("check").unwrap_or(false)
   let context = match first_value(values, "context") {
     Some(s) =>
       try @string.parse_int(s) catch {
@@ -80,7 +86,9 @@ fn main {
   } else {
     @diff.DiffAlgorithm::Myers
   }
-  if as_json {
+  if check {
+    // Exit status only: callers use this in scripts and hooks.
+  } else if as_json {
     println(@lib.diff_json(old_text, new_text, context~, algorithm~))
   } else if stat {
     let (insertions, deletions) = @lib.diff_stats(old_text, new_text)
