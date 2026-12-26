@@ -227,6 +227,107 @@ pub fn highlight_lines(
 }
 
 ///|
+/// Plain-text word-level diff of two lines: unchanged tokens stay as-is,
+/// removed tokens are wrapped in `[-...-]` and added tokens in `{+...+}`.
+pub fn word_diff_text(old_line : String, new_line : String) -> String {
+  let changes = word_edits(old_line, new_line)
+  let buf = StringBuilder()
+  for change in changes {
+    match change {
+      Same(text) => buf.write_string(text)
+      Removed(text) => {
+        buf.write_string("[-")
+        buf.write_string(text)
+        buf.write_string("-]")
+      }
+      Added(text) => {
+        buf.write_string("{+")
+        buf.write_string(text)
+        buf.write_string("+}")
+      }
+    }
+  }
+  buf.to_string()
+}
+
+///|
+fn flush_changed_plain(
+  deletes : Array[String],
+  inserts : Array[String],
+  buf : StringBuilder,
+) -> Unit {
+  let paired = if deletes.length() < inserts.length() {
+    deletes.length()
+  } else {
+    inserts.length()
+  }
+  for i in 0..<paired {
+    buf.write_string(word_diff_text(deletes[i], inserts[i]))
+    buf.write_char('\n')
+  }
+  for i in paired..<deletes.length() {
+    buf.write_char('-')
+    buf.write_string(deletes[i])
+    buf.write_char('\n')
+  }
+  for i in paired..<inserts.length() {
+    buf.write_char('+')
+    buf.write_string(inserts[i])
+    buf.write_char('\n')
+  }
+  deletes.clear()
+  inserts.clear()
+}
+
+///|
+/// Plain-text unified diff where each replaced line pair is merged into one
+/// line with `[-removed-]` / `{+added+}` word markers.
+pub fn diff_lines_word(
+  old_text : String,
+  new_text : String,
+  context~ : Int32 = 3,
+  algorithm~ : @diff.DiffAlgorithm = @diff.DiffAlgorithm::Myers,
+  ignore_whitespace~ : Bool = false,
+) -> String {
+  let old_lines = prepare_lines(old_text, ignore_whitespace)
+  let new_lines = prepare_lines(new_text, ignore_whitespace)
+  let hunks = @diff.Diff(old=old_lines[:], new=new_lines[:], algorithm~).group(
+    context~,
+  )
+  let buf = StringBuilder()
+  for h in hunks {
+    buf.write_string(h.header())
+    buf.write_char('\n')
+    let old_view = h.old_view()
+    let new_view = h.new_view()
+    let pending_deletes : Array[String] = []
+    let pending_inserts : Array[String] = []
+    for edit in h.edits() {
+      match edit {
+        @diff.Edit::Equal(old_index~, len~, ..) => {
+          flush_changed_plain(pending_deletes, pending_inserts, buf)
+          for i in old_index..<(old_index + len) {
+            buf.write_char(' ')
+            buf.write_string(old_view[i])
+            buf.write_char('\n')
+          }
+        }
+        @diff.Edit::Delete(old_index~, old_len~, ..) =>
+          for i in old_index..<(old_index + old_len) {
+            pending_deletes.push(old_view[i])
+          }
+        @diff.Edit::Insert(new_index~, new_len~, ..) =>
+          for i in new_index..<(new_index + new_len) {
+            pending_inserts.push(new_view[i])
+          }
+      }
+    }
+    flush_changed_plain(pending_deletes, pending_inserts, buf)
+  }
+  buf.to_string()
+}
+
+///|
 fn flush_changed(
   deletes : Array[String],
   inserts : Array[String],

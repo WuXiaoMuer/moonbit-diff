@@ -25,6 +25,8 @@ pub fn diff_lines(String, String, context? : Int32, algorithm? : @diff.DiffAlgor
 
 pub fn diff_lines_color(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String
 
+pub fn diff_lines_word(String, String, context? : Int32, algorithm? : @diff.DiffAlgorithm, ignore_whitespace? : Bool) -> String
+
 pub fn diff_stats(String, String, ignore_whitespace? : Bool) -> (Int32, Int32)
 
 pub fn highlight_lines(String, String) -> (String, String)
@@ -34,6 +36,8 @@ pub fn normalize_whitespace(String) -> String
 pub fn split_lines(String) -> Array[String]
 
 pub fn tokenize(String) -> Array[String]
+
+pub fn word_diff_text(String, String) -> String
 
 pub fn word_edits(String, String) -> Array[Change]
 

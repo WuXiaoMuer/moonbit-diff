@@ -44,6 +44,10 @@ fn main {
         short='w',
         about="Ignore whitespace differences",
       ),
+      @argparse.FlagArg(
+        "word-diff",
+        about="Show word-level changes with [-removed-] / {+added+} markers",
+      ),
     ],
     options=[
       @argparse.OptionArg(
@@ -79,6 +83,7 @@ fn main {
   let patience = flags.get("patience").unwrap_or(false)
   let check = flags.get("check").unwrap_or(false)
   let ignore_ws = flags.get("ignore-whitespace").unwrap_or(false)
+  let word_diff = flags.get("word-diff").unwrap_or(false)
   let context = match first_value(values, "context") {
     Some(s) =>
       try @string.parse_int(s) catch {
@@ -116,6 +121,17 @@ fn main {
       ignore_whitespace=ignore_ws,
     )
     out = "\{insertions} insertions(+), \{deletions} deletions(-)"
+  } else if word_diff {
+    let diff = @lib.diff_lines_word(
+      old_text,
+      new_text,
+      context~,
+      algorithm~,
+      ignore_whitespace=ignore_ws,
+    )
+    if !diff.is_empty() {
+      out = diff.trim_end(chars="\n").to_owned()
+    }
   } else {
     let diff = if color {
       @lib.diff_lines_color(

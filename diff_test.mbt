@@ -209,3 +209,21 @@ test "ignore_whitespace skips spacing-only changes" {
     (0, 0),
   )
 }
+
+///|
+test "word_diff_text marks removed and added words" {
+  assert_eq(
+    @moonbit-diff.word_diff_text("hello world", "hello moon"),
+    "hello [-world-]{+moon+}",
+  )
+  assert_eq(@moonbit-diff.word_diff_text("same", "same"), "same")
+}
+
+///|
+test "diff_lines_word merges replaced line pairs" {
+  let out = @moonbit-diff.diff_lines_word("a\nb\nc\n", "a\nx\nc\n")
+  assert_true(out.contains("[-b-]{+x+}"))
+  assert_true(out.contains(" a"))
+  assert_true(out.contains(" c"))
+  assert_eq(@moonbit-diff.diff_lines_word("a\n", "a\n"), "")
+}
