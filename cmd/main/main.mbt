@@ -47,6 +47,11 @@ fn main {
         about="Lines of context around each change (default: 3)",
         default_values=["3"],
       ),
+      @argparse.OptionArg(
+        "output",
+        short='o',
+        about="Write the output to a file instead of stdout",
+      ),
     ],
     positionals=[
       @argparse.PositionArg("old", about="Old file"),
@@ -86,21 +91,41 @@ fn main {
   } else {
     @diff.DiffAlgorithm::Myers
   }
+  let output_path = first_value(values, "output")
+  let mut out : String = ""
   if check {
     // Exit status only: callers use this in scripts and hooks.
   } else if as_json {
-    println(@lib.diff_json(old_text, new_text, context~, algorithm~))
+    out = @lib.diff_json(old_text, new_text, context~, algorithm~)
   } else if stat {
     let (insertions, deletions) = @lib.diff_stats(old_text, new_text)
-    println("\{insertions} insertions(+), \{deletions} deletions(-)")
+    out = "\{insertions} insertions(+), \{deletions} deletions(-)"
   } else {
-    let out = if color {
+    let diff = if color {
       @lib.diff_lines_color(old_text, new_text, context~, algorithm~)
     } else {
       @lib.diff_lines(old_text, new_text, context~, algorithm~)
     }
-    if !out.is_empty() {
-      println(out.trim_end(chars="\n").to_owned())
+    if !diff.is_empty() {
+      out = diff.trim_end(chars="\n").to_owned()
+    }
+  }
+  if !check {
+    match output_path {
+      Some(path) => {
+        let text = if out.is_empty() { "" } else { out + "\n" }
+        try @fs.write_string_to_file(path, text) catch {
+          @fs.IOError(msg) => {
+            eprintln("moonbit-diff: cannot write \{path}: \{msg}")
+            @env.exit(2)
+          }
+        }
+      }
+      None => {
+        if !out.is_empty() {
+          println(out)
+        }
+      }
     }
   }
   if old_text == new_text {
