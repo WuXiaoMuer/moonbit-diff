@@ -61,6 +61,11 @@ fn main {
         short='o',
         about="Write the output to a file instead of stdout",
       ),
+      @argparse.OptionArg(
+        "algorithm",
+        about="Diff algorithm: myers (default) or patience",
+        default_values=["myers"],
+      ),
     ],
     positionals=[
       @argparse.PositionArg("old", about="Old file"),
@@ -97,10 +102,16 @@ fn main {
   let new_path = first_value(values, "new").unwrap_or("")
   let old_text = read_text(old_path)
   let new_text = read_text(new_path)
-  let algorithm = if patience {
+  let algorithm_name = first_value(values, "algorithm").unwrap_or("myers")
+  let algorithm = if patience || algorithm_name == "patience" {
     @diff.DiffAlgorithm::Patience
-  } else {
+  } else if algorithm_name == "myers" {
     @diff.DiffAlgorithm::Myers
+  } else {
+    eprintln(
+      "moonbit-diff: unknown algorithm \{algorithm_name} (expected myers or patience)",
+    )
+    @env.exit(2)
   }
   let output_path = first_value(values, "output")
   let mut out : String = ""
