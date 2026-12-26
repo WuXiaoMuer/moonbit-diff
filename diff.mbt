@@ -1,4 +1,4 @@
-// moonbit-diff 鈥?a small line and word diff toolkit built on moonbitlang/core/diff.
+// moonbit-diff: a small line and word diff toolkit built on moonbitlang/core/diff.
 
 ///|
 /// ANSI reset sequence.
